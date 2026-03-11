@@ -1,0 +1,153 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Charte visuelle RStatEval — PRD tailwind_config.js
+ * Police : Inter (sans-serif). Bordures : slate-200. Palette bleue professionnelle.
+ * Beaucoup d’espaces blancs, focus ring bleu.
+ */
+@layer base {
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 215 25% 27%;
+    --card: 0 0% 100%;
+    --card-foreground: 215 25% 27%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 215 25% 27%;
+    --primary: 221 83% 53%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 215 25% 27%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215 16% 47%;
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 215 25% 27%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 221 83% 53%;
+    --radius: 0.5rem;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 215 25% 27%;
+    --sidebar-border: 214 32% 91%;
+  }
+
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 210 40% 98%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 212.7 26.8% 83.9%;
+    --sidebar-background: 222.2 84% 4.9%;
+    --sidebar-foreground: 210 40% 98%;
+    --sidebar-border: 217.2 32.6% 17.5%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased selection:bg-blue-500/20 selection:text-blue-900;
+  }
+  a {
+    @apply transition-colors duration-150;
+  }
+  button, [role="button"] {
+    @apply transition-colors duration-150;
+  }
+}
+
+/* Fond thématique stats / data science (page accès étudiant) - fallback sans image */
+.student-access-bg {
+  background-color: hsl(210 40% 97%);
+  background-image:
+    linear-gradient(hsl(220 30% 92% / 0.6) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(220 30% 92% / 0.6) 1px, transparent 1px);
+  background-size: 48px 48px;
+  position: relative;
+}
+.student-access-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 80% 50% at 50% 0%, hsl(217 90% 60% / 0.08), transparent 50%),
+    radial-gradient(ellipse 60% 40% at 80% 80%, hsl(280 60% 60% / 0.06), transparent 45%);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .student-access-bg {
+    animation: student-bg-shift 20s ease-in-out infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .student-access-bg {
+    animation: none;
+  }
+}
+@keyframes student-bg-shift {
+  0%, 100% { background-position: 0 0; }
+  50% { background-position: 24px 24px; }
+}
+
+/* --- Grid background (optionnel) --- */
+.bg-grid-pattern {
+  background-size: 40px 40px;
+  background-image:
+    linear-gradient(to right, hsl(var(--border)) 1px, transparent 1px),
+    linear-gradient(to bottom, hsl(var(--border)) 1px, transparent 1px);
+  mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%);
+}
+@media (max-width: 768px) {
+  .bg-grid-pattern {
+    background-size: 30px 30px;
+    opacity: 0.6;
+  }
+}
+
+/* --- Template-inspired: fade-in animation --- */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-in {
+  animation: fadeIn 0.4s ease-out forwards;
+}
+.animate-in-delay-1 { opacity: 0; animation: fadeIn 0.4s ease-out forwards; animation-delay: 0.1s; }
+.animate-in-delay-2 { opacity: 0; animation: fadeIn 0.4s ease-out forwards; animation-delay: 0.15s; }
+.animate-in-delay-3 { opacity: 0; animation: fadeIn 0.4s ease-out forwards; animation-delay: 0.2s; }
+@media (prefers-reduced-motion: reduce) {
+  .animate-in, .animate-in-delay-1, .animate-in-delay-2, .animate-in-delay-3 {
+    opacity: 1;
+    animation: none;
+  }
+}
+
+/* --- Input focus (bleu) --- */
+.input-focus-accent:focus,
+.input-focus-accent.focus-visible {
+  outline: none;
+  border-color: hsl(221 83% 53%);
+  box-shadow: 0 0 0 1px hsl(221 83% 53% / 0.2);
+}

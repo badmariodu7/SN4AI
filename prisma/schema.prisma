@@ -1,0 +1,167 @@
+// Prisma schema - full entities in phase1-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+        
+
+model User {
+  id             String    @id @default(cuid())
+  email          String    @unique
+  emailVerified  DateTime?
+  passwordHash   String?
+  name           String?
+  role           String    // student | teacher | admin | super_admin | institution_admin
+  institutionId  String?
+  institution    Institution? @relation(fields: [institutionId], references: [id])
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  accounts       Account[]
+  sessions       Session[]
+  evaluationsAsTeacher Evaluation[] @relation("Teacher")
+  questionBanks  QuestionBank[]
+  evalSessions  EvalSession[]
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Institution {
+  id        String   @id @default(cuid())
+  name      String
+  domain    String?
+  plan      String?
+  settings  Json?
+  users     User[]
+  evaluations Evaluation[]
+}
+
+model Evaluation {
+  id           String   @id @default(cuid())
+  title        String
+  description  String?
+  teacherId    String
+  teacher      User     @relation("Teacher", fields: [teacherId], references: [id], onDelete: Cascade)
+  institutionId String?
+  institution  Institution? @relation(fields: [institutionId], references: [id])
+  durationMin  Int      // minutes
+  settings     Json     // mode, randomize, feedback, etc.
+  status       String   // draft | scheduled | active | closed
+  accessCode   String   @unique
+  academicSession String?  // ex. S1, S2, 2024-2025
+  academicLevel   String?  // ex. L1, L2, L3, M1, M2
+  startAt      DateTime?
+  endAt        DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  evaluationQuestions EvaluationQuestion[]
+  evalSessions EvalSession[]
+}
+
+model Question {
+  id              String   @id @default(cuid())
+  type            String   // qcm_single | qcm_multiple | code_complete | code_free | interpretation | debug | ordering | matching
+  content         String   // markdown
+  rCodeSnippet    String?
+  options         Json?    // for QCM: [{ id, text }]
+  correctAnswer   Json     // never expose before submit
+  difficulty      Int      // 1-5
+  bloomLevel      String   // memorization | comprehension | application | analysis | evaluation
+  tags            String[] // bases_R, data_manipulation, etc.
+  estimatedTimeSec Int?
+  explanation     String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  questionBankQuestions QuestionBankQuestion[]
+  evaluationQuestions EvaluationQuestion[]
+  results        Result[]
+}
+
+model QuestionBank {
+  id        String   @id @default(cuid())
+  name      String
+  teacherId String
+  teacher   User     @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  questions QuestionBankQuestion[]
+}
+
+model QuestionBankQuestion {
+  questionBankId String
+  questionId     String
+  questionBank   QuestionBank @relation(fields: [questionBankId], references: [id], onDelete: Cascade)
+  question       Question    @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  @@id([questionBankId, questionId])
+}
+
+model EvaluationQuestion {
+  evaluationId String
+  questionId    String
+  order        Int
+  evaluation   Evaluation @relation(fields: [evaluationId], references: [id], onDelete: Cascade)
+  question     Question   @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  @@id([evaluationId, questionId])
+}
+
+model EvalSession {
+  id                String   @id @default(cuid())
+  evaluationId      String
+  evaluation        Evaluation @relation(fields: [evaluationId], references: [id], onDelete: Cascade)
+  studentId         String?   // optional if access by code only
+  student           User?     @relation(fields: [studentId], references: [id], onDelete: SetNull)
+  accessCode        String
+  studentFirstName  String?
+  studentLastName   String?
+  academicLevel     String?
+  academicSession  String?   // copied from evaluation at join
+  startedAt         DateTime?
+  submittedAt       DateTime?
+  answers           Json?     // { questionId: answer }
+  score             Float?
+  adaptiveState     Json?    // for CAT
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  results           Result[]
+}
+
+model Result {
+  id            String   @id @default(cuid())
+  sessionId     String
+  session       EvalSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  questionId    String
+  question      Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  answerGiven   Json?
+  isCorrect     Boolean?
+  timeSpentSec  Int?
+  scoreAwarded  Float?
+  createdAt     DateTime @default(now())
+  @@unique([sessionId, questionId])
+}
